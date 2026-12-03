@@ -1,3 +1,59 @@
+# Portable RustDesk Client
+
+**A portable, outgoing-only build of [RustDesk](https://github.com/rustdesk/rustdesk) for IT technicians.**
+Carry it on a thumb drive, plug in, and connect out to the machines you support. It
+can't be connected *to*, and it leaves nothing behind on the PC you ran it from.
+
+- **Outgoing only.** It connects to other machines, but it doesn't register an ID,
+  accept incoming connections or show up on the LAN.
+- **Portable.** Settings, logs, recordings and the unpacked program go in a
+  `BKRustdesk-data/windows` or `BKRustdesk-data/linux` folder next to the program,
+  not in the user's profile.
+- **Bring your own server.** No ID server or key is built in. Builds either lock to
+  the server you set as a build secret, or let the user enter one under
+  Settings (gear, bottom-left) → Network.
+- **Separate identity.** It runs as `BKRustdesk`, so it doesn't clash with a
+  RustDesk install already on the machine.
+
+## Branches
+
+| Branch | What it is |
+| --- | --- |
+| `master` | Upstream RustDesk plus this README and the Linux launcher |
+| `bk-outgoing` | Windows x64 portable `.exe` build |
+| `bk-linux` | Linux x86_64 AppImage build (includes everything in `bk-outgoing`) |
+
+## Building your own
+
+1. Fork this repo.
+2. Optional: to lock builds to your own server, add these under
+   **Settings → Secrets and variables → Actions**:
+   - `BK_RENDEZVOUS_SERVER`: your hbbs host, e.g. `rd.example.com`
+   - `BK_RS_KEY`: your server's public key (`id_ed25519.pub`)
+   Without them, the build is not locked to any server.
+3. Push to `bk-outgoing` (Windows) or `bk-linux` (Linux), or run the
+   **BKRustdesk Windows x64 portable** / **BKRustdesk Linux x86_64 AppImage**
+   workflow by hand from the Actions tab.
+4. Download the result from the run's artifacts.
+
+## Running from a thumb drive
+
+**Windows:** copy `BKRustdesk-<version>-x86_64.exe` to the drive and run it.
+
+**Linux:** thumb drives are usually FAT32/exFAT, which can't store the executable bit,
+so the AppImage won't start from the drive directly. Copy
+[`appimage/run-portable.sh`](appimage/run-portable.sh) into the same folder as the
+AppImage and start it with:
+
+```bash
+bash /media/$USER/<drive>/<folder>/run-portable.sh
+```
+
+The launcher runs the AppImage without FUSE, so the host doesn't need `libfuse2`,
+and it keeps the data folder on the drive.
+
+---
+
 <p align="center">
   <img src="res/logo-header.svg" alt="RustDesk - Your remote desktop"><br>
   <a href="#raw-steps-to-build">Build</a> •
